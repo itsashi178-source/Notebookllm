@@ -1,5 +1,5 @@
 streamlit>=1.40,<2
-anthropic>=0.40,<1
+requests>=2.31,<3
 pypdf>=5,<7
 youtube-transcript-api>=1.0,<2
 gTTS>=2.5,<3
