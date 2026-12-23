@@ -56,14 +56,24 @@ def ask(prompt, system="You are a careful study assistant.", video_url=None):
         "contents": [{"role": "user", "parts": user_parts}],
         "generationConfig": {"maxOutputTokens": 16000},
     }
-    for attempt in range(3):
-        r = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent",
-            headers={"x-goog-api-key": key}, json=body, timeout=600)
-        if r.status_code not in (429, 503) or attempt == 2:
-            break
-        time.sleep(20 * (attempt + 1))  # wait out free-tier rate limits
+    # If one free model is busy or out of quota, try the next one.
+    models = list(dict.fromkeys([model, "gemini-3.8-flash", "gemini-3.6-flash",
+                                 "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]))
+    for attempt in range(2):
+        for name in models:
+            r = requests.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{name}:generateContent",
+                headers={"x-goog-api-key": key}, json=body, timeout=600)
+            if r.status_code not in (404, 429, 500, 503, 504):
+                break
+        else:  # every model failed
+            if attempt == 0:
+                time.sleep(30)
+            continue
+        break
+    if r.status_code in (500, 503, 504):
+        raise RuntimeError("All free Gemini models are busy. Try again in a few minutes.")
     if r.status_code == 429:
         raise RuntimeError("Free limit reached. Wait a while or use less material.")
     if not r.ok:
