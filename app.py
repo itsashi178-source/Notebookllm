@@ -1,4 +1,5 @@
 """Marginalia: a NotebookLM-style study notebook built with Streamlit and Gemini."""
+import hashlib
 import hmac
 import io
 import json
@@ -133,7 +134,7 @@ def condense(text):
     notes = []
     for i, part in enumerate(parts, 1):
         notes.append(ask("Write dense notes (under 600 words) keeping key facts, "
-                         f"names, numbers and any [mm:ss] timestamps:\n<source>\n{part}\n</source>"))
+                         f"topics, subtopics, relationships, names, numbers and any [mm:ss] timestamps:\n<source>\n{part}\n</source>"))
         bar.progress(i / len(parts), "Reading long material")
     bar.empty()
     return "\n\n".join(notes)
@@ -154,13 +155,32 @@ def pdf_text(file):
         raise RuntimeError("This PDF is password protected.")
     pages = [(p.extract_text() or "").strip() for p in reader.pages]
     text = "\n\n".join(p for p in pages if p)
-    if not text:
-        raise RuntimeError("No selectable text found. Scanned PDFs need OCR first.")
+    if sum(c.isalpha() for c in text) < max(100, 25 * len(reader.pages)):
+        raise RuntimeError("This PDF has little or no readable text (it is probably "
+                           "scanned or photographed). Run OCR on it first.")
     return text
 
 
 def add_source(nb, name, text):
     nb["sources"][uuid.uuid4().hex] = {"name": name[:80], "text": text}
+
+
+def add_uploads(nb, key):
+    """Runs as soon as files are chosen, so a PDF can never be silently skipped."""
+    files = st.session_state.get(key) or []
+    files = files if isinstance(files, list) else [files]
+    nb["errors"] = []
+    for f in files:
+        digest = hashlib.sha256(f.getvalue()).hexdigest()
+        match = [i for i, src in nb["sources"].items() if src.get("digest") == digest]
+        if match:
+            st.session_state[f"use_{match[0]}"] = True
+            continue
+        try:
+            add_source(nb, f.name, pdf_text(f))
+            list(nb["sources"].values())[-1]["digest"] = digest
+        except Exception as e:
+            nb["errors"].append(f"{f.name}: {e}")
 
 
 def video_id(url):
@@ -306,14 +326,12 @@ left, right = st.columns([1, 2.3], gap="large")
 # ---------- Sources panel ----------
 with left, st.container(border=True, key="sources_card"):
     st.subheader("Sources")
-    with st.form("add_pdf", clear_on_submit=True):
-        files = st.file_uploader("Upload PDFs", type="pdf", accept_multiple_files=True)
-        if st.form_submit_button("Add PDFs") and files:
-            for f in files:
-                try:
-                    add_source(nb, f.name, pdf_text(f))
-                except Exception as e:
-                    st.error(f"{f.name}: {e}")
+    with st.container(border=True):
+        st.file_uploader("Upload PDFs (added automatically)", type="pdf",
+                         accept_multiple_files=True, key=f"pdfs_{nid}",
+                         on_change=add_uploads, args=(nb, f"pdfs_{nid}"))
+    for error in nb.get("errors", []):
+        st.error(error)
     with st.form("add_text", clear_on_submit=True):
         name = st.text_input("Title")
         body = st.text_area("Paste text")
@@ -325,11 +343,14 @@ with left, st.container(border=True, key="sources_card"):
         st.info("Add a PDF or paste text to start.")
     for sid, src in list(nb["sources"].items()):
         a, b = st.columns([5, 1])
-        if a.checkbox(src["name"], value=True, key=f"use_{sid}"):
+        st.session_state.setdefault(f"use_{sid}", True)
+        if a.checkbox(src["name"], key=f"use_{sid}"):
             selected.append(f"## {src['name']}\n{src['text']}")
         b.button("✕", key=f"del_{sid}", help="Remove source",
                  on_click=nb["sources"].pop, args=(sid,))
         st.caption(f"{len(src['text']):,} characters")
+        with st.expander("Preview extracted text"):
+            st.text(src["text"][:800])
 material = "\n\n".join(selected)
 
 
@@ -343,6 +364,15 @@ def ready():
 with right, st.container(border=True, key="studio_card"):
     st.subheader("Studio")
     out = nb["out"]
+    # Drop results made from a previous selection of sources.
+    signature = hashlib.sha256(material.encode()).hexdigest()
+    if out.get("signature") != signature:
+        for old in ("video", "quiz", "notes", "chat", "ctx", "cards", "map", "plan"):
+            out.pop(old, None)
+        out["signature"] = signature
+    names = [v["name"] for k, v in nb["sources"].items()
+             if st.session_state.get(f"use_{k}", True)]
+    st.text("Using: " + (", ".join(names) or "no source selected"))
     t_chat, t_video, t_yt, t_quiz, t_notes, t_cards, t_map, t_plan = st.tabs(
         ["💬 AI Chat", "🎬 Video Overview", "▶️ YouTube Summarizer", "❓ Quiz Generator",
          "📄 PDF Short Notes", "🃏 Flashcards", "🧠 Mind Map", "📅 Study Planner"])
@@ -430,7 +460,7 @@ with right, st.container(border=True, key="studio_card"):
             try:
                 with st.spinner("Writing questions"):
                     data = ask_json(
-                        f"Write {n} {level.lower()} multiple-choice questions. JSON: "
+                        f"Write {n} {level.lower()} multiple-choice questions. Cover only the subject matter taught in the source, never how to study or what this kind of exercise is. JSON: "
                         '{"questions":[{"question":"","options":["","","",""],'
                         '"answer":0,"explanation":""}]}. "answer" is the 0-based index '
                         f"of the only correct option.\n<source>\n{condense(material)}\n"
@@ -461,19 +491,17 @@ with right, st.container(border=True, key="studio_card"):
                          f"{q['options'][q['answer']]}\n\n{q['explanation']}")
 
     with t_notes:
-        pdf = st.file_uploader("PDF to turn into notes", type="pdf", key="notes_pdf")
-        st.caption("Leave empty to use your selected sources.")
-        if st.button("Generate notes"):
+        st.file_uploader("Add a PDF (it is saved to Sources)", type="pdf",
+                         key=f"notes_pdf_{nid}", on_change=add_uploads,
+                         args=(nb, f"notes_pdf_{nid}"))
+        if st.button("Generate notes") and ready():
             try:
-                text = pdf_text(pdf) if pdf else material
-                if not text:
-                    st.warning("Upload a PDF or select a source.")
-                else:
+                if material:
                     with st.spinner("Writing notes"):
                         out["notes"] = ask(
                             "Write concise study notes in Markdown with clear headings, "
                             "bullet points, key terms and an '## Important points' "
-                            f"section.\n<source>\n{condense(text)}\n</source>")
+                            f"section.\n<source>\n{condense(material)}\n</source>")
             except Exception as e:
                 st.error(str(e))
         if "notes" in out:
@@ -512,7 +540,7 @@ with right, st.container(border=True, key="studio_card"):
             try:
                 with st.spinner("Making cards"):
                     data = ask_json(
-                        f"Make {how_many} study flashcards. JSON: "
+                        f"Make {how_many} question-and-answer flashcards. Cover only the subject matter taught in the source, never how to study or what this kind of exercise is. JSON: "
                         '{"cards":[{"front":"","back":""}]}. Keep backs under 40 words.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     cards = [(str(c["front"]), str(c["back"])) for c in data["cards"]]
@@ -541,7 +569,10 @@ with right, st.container(border=True, key="studio_card"):
             try:
                 with st.spinner("Connecting ideas"):
                     data = ask_json(
-                        'Make a mind map. JSON: {"center":"","branches":[{"name":"",'
+                        'Make a mind map of main topics and subtopics. Cover only the subject matter taught in the source, never how to study or what this kind of exercise is. '
+                        'Add up to 5 real relationships between branch names. '
+                        'JSON: {"links":[{"from":"","to":"","label":""}],'
+                        '"center":"","branches":[{"name":"",'
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
@@ -555,6 +586,13 @@ with right, st.container(border=True, key="studio_card"):
                         for j, point in enumerate(br["points"]):
                             dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#bde0fe"]; b{i} -> p{i}_{j};')
                             outline.append(f"    - {point}")
+                    ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
+                    for link in data.get("links", []):
+                        x, y = ids.get(link.get("from")), ids.get(link.get("to"))
+                        if x and y:
+                            dot.append(f'{x} -> {y} [label={q(link.get("label", ""))}, '
+                                       'style=dashed, constraint=false];')
+                            outline.append(f"- {link['from']} → {link['to']}: {link.get('label', '')}")
                     out["map"] = ("\n".join(dot + ["}"]), "\n".join(outline))
             except Exception as e:
                 st.error(f"Mind map failed: {e}")
