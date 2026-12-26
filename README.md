@@ -1,11 +1,12 @@
 # 📓 Marginalia
 
-A NotebookLM-inspired study notebook built with Streamlit and the Claude API.
+A NotebookLM-inspired study notebook built with Streamlit and the Google Gemini API.
 
 ## Features
+- AI Chat, flip Flashcards, Mind Map and Study Planner
 - Sources panel: upload PDFs, paste text, select or remove sources, multiple notebooks
 - Video Overview: narrated MP4 with slides
-- YouTube Summarizer: summary and key takeaways, with manual transcript fallback
+- YouTube Summarizer: summary and key takeaways, with timestamps, and transcript paste or .txt/.srt upload
 - Quiz Generator: multiple choice with scores and explanations
 - PDF Short Notes: headed notes, downloadable as Markdown
 
@@ -17,7 +18,7 @@ pip install -r requirements.txt
 cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # Windows: copy
 streamlit run app.py
 ```
-Create an API key at https://platform.claude.com (API usage is billed) and put it
+Create an API key at https://aistudio.google.com/apikey (free tier) and put it
 in `.streamlit/secrets.toml`.
 
 ## Upload to GitHub
@@ -54,6 +55,10 @@ git push -u origin main
 - YouTube often blocks cloud server IPs; paste the transcript if fetching fails.
 - Scanned PDFs need OCR first.
 - Narration and slides are English only. Narration text is sent to Google's
-  text-to-speech service through gTTS; source text is sent to Anthropic.
+  text-to-speech service through gTTS; source text is sent to Google (free-tier data may be used to improve its products).
 - AI output can be wrong, so check important facts.
-- On a public app, set `APP_PASSWORD` so strangers cannot spend your API credit.
+- On a public app, set `APP_PASSWORD` so strangers cannot spend your free quota.
+
+## Video generation dependencies
+Gemini writes the script, gTTS (online, no key) narrates it, Pillow draws the slides
+and imageio-ffmpeg supplies FFmpeg to build the MP4. No `packages.txt` is needed.
