@@ -8,6 +8,7 @@ import tempfile
 import textwrap
 import time
 import uuid
+from datetime import date, timedelta
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -24,13 +25,43 @@ from youtube_transcript_api.proxies import GenericProxyConfig, WebshareProxyConf
 CHUNK = 60_000       # characters sent per long-text pass
 MAX_CHARS = 480_000  # hard cap per request, to control cost
 
-st.set_page_config(page_title="Marginalia", page_icon="📓", layout="wide")
+st.set_page_config(page_title="Marginalia", page_icon="📒", layout="wide")
 st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap');
+.stApp {background: linear-gradient(135deg,#ffe6f1,#ece7ff 50%,#def6ff);}
+[data-testid="stHeader"] {background: transparent;}
+[data-testid="stSidebar"] {background: linear-gradient(180deg,#f3e8ff,#ffe4ee,#fff1dc);}
+p, label, input, textarea, li, td, th {font-family: Nunito, sans-serif !important;}
+h1, h2, h3 {font-family: Fredoka, sans-serif !important; color: #5b3f8c;}
 .block-container {max-width: 1300px; padding-top: 3.5rem;}
-h1, h2, h3 {font-family: Georgia, serif; letter-spacing: -.01em;}
-.stButton button, .stDownloadButton button {border-radius: 999px;}
-.stTabs [data-baseweb="tab-list"] {gap: 1.25rem; flex-wrap: wrap;}
+.st-key-sources_card, .st-key-studio_card {background: rgba(255,255,255,.75);
+  border-radius: 26px; box-shadow: 0 10px 30px rgba(126,87,194,.13);}
+[data-testid="stForm"] {background: #fff; border: 1px solid #eadcff; border-radius: 20px;}
+.stButton button, .stDownloadButton button, .stFormSubmitButton button {
+  border-radius: 999px; border: 0; color: #3d2a63;
+  background: linear-gradient(90deg,#ffc8dd,#cdb4ff,#bde0fe);}
+.stButton button:hover, .stFormSubmitButton button:hover {filter: brightness(1.05); color: #3d2a63;}
+.stTabs [data-baseweb="tab-list"] {gap: .4rem; flex-wrap: wrap;}
+.stTabs [data-baseweb="tab"] {background: #f4edff; border-radius: 999px; padding: 0 .9rem;}
+.stTabs [aria-selected="true"] {background: #dcc9ff;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
+[class*="st-key-card_"] button {width: 100%; min-height: 230px; border-radius: 28px;
+  font-size: 1.2rem; animation: flip .4s ease; box-shadow: 0 10px 24px #cdb4ff66;}
+[class*="st-key-card_back"] button {background: linear-gradient(135deg,#d8f3dc,#bde0fe);}
+@keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
+@media (max-width: 640px) {.block-container {padding-left: .7rem; padding-right: .7rem;}}
 </style>""", unsafe_allow_html=True)
+
+LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96">
+<rect x="18" y="8" width="64" height="80" rx="14" fill="#b79cff"/>
+<rect x="28" y="8" width="54" height="80" rx="12" fill="#ffb3d1"/>
+<rect x="40" y="22" width="30" height="20" rx="7" fill="#fff"/>
+<path d="M58 8h12v22l-6-5-6 5z" fill="#ffd166"/>
+<g stroke="#7b5cc4" stroke-width="5" stroke-linecap="round">
+<path d="M12 24h14M12 40h14M12 56h14M12 72h14"/></g>
+<circle cx="47" cy="62" r="3" fill="#4a3470"/><circle cx="64" cy="62" r="3" fill="#4a3470"/>
+<path d="M50 69q5.500 6 11 0" fill="none" stroke="#4a3470" stroke-width="3" stroke-linecap="round"/>
+</svg>"""
 
 
 def secret(name, default=""):
@@ -252,7 +283,9 @@ if "books" not in st.session_state:
     new_notebook("My notebook")
 
 with st.sidebar:
-    st.title("📓 Marginalia")
+    st.image(LOGO, width=96)
+    st.title("Marginalia")
+    st.caption("Your cosy study notebook ✨")
     books = st.session_state.books
     st.selectbox("Notebook", list(books), key="current",
                  format_func=lambda i: books[i]["name"])
@@ -271,7 +304,7 @@ st.header(nb["name"])
 left, right = st.columns([1, 2.3], gap="large")
 
 # ---------- Sources panel ----------
-with left, st.container(border=True):
+with left, st.container(border=True, key="sources_card"):
     st.subheader("Sources")
     with st.form("add_pdf", clear_on_submit=True):
         files = st.file_uploader("Upload PDFs", type="pdf", accept_multiple_files=True)
@@ -307,11 +340,12 @@ def ready():
 
 
 # ---------- Studio panel ----------
-with right, st.container(border=True):
+with right, st.container(border=True, key="studio_card"):
     st.subheader("Studio")
     out = nb["out"]
-    t_video, t_yt, t_quiz, t_notes = st.tabs(
-        ["Video Overview", "YouTube Summarizer", "Quiz Generator", "PDF Short Notes"])
+    t_chat, t_video, t_yt, t_quiz, t_notes, t_cards, t_map, t_plan = st.tabs(
+        ["💬 AI Chat", "🎬 Video Overview", "▶️ YouTube Summarizer", "❓ Quiz Generator",
+         "📄 PDF Short Notes", "🃏 Flashcards", "🧠 Mind Map", "📅 Study Planner"])
 
     with t_video:
         count = st.slider("Slides", 3, 8, 5)
@@ -445,3 +479,117 @@ with right, st.container(border=True):
         if "notes" in out:
             st.markdown(out["notes"])
             st.download_button("Download notes", out["notes"], "notes.md")
+
+    with t_chat:
+        history = out.setdefault("chat", [])
+        box = st.container(height=380)
+        question = st.chat_input("Ask about your sources", key=f"ask_{nid}")
+        if question and ready():
+            try:
+                with st.spinner("Thinking"):
+                    if out.get("ctx", ("", ""))[0] != material:
+                        out["ctx"] = (material, condense(material))
+                    past = "\n".join(f"{r}: {t}" for r, t in history[-6:])
+                    reply = ask(
+                        "Answer in the question's language using only the source. "
+                        "If the answer is not there, say so.\n"
+                        f"<source>\n{out['ctx'][1]}\n</source>\n"
+                        f"Earlier chat:\n{past}\nQuestion: {question}")
+                history += [("user", question), ("assistant", reply)]
+            except Exception as e:
+                st.error(f"Chat failed: {e}")
+        with box:
+            if not history:
+                st.info("Ask me anything about your selected sources 🌸")
+            for role, message in history:
+                st.chat_message(role).markdown(message)
+        if history:
+            st.button("Clear chat", on_click=history.clear)
+
+    with t_cards:
+        how_many = st.slider("Cards", 4, 20, 8)
+        if st.button("Make flashcards") and ready():
+            try:
+                with st.spinner("Making cards"):
+                    data = ask_json(
+                        f"Make {how_many} study flashcards. JSON: "
+                        '{"cards":[{"front":"","back":""}]}. Keep backs under 40 words.'
+                        f"\n<source>\n{condense(material)}\n</source>")
+                    cards = [(str(c["front"]), str(c["back"])) for c in data["cards"]]
+                    if not cards:
+                        raise RuntimeError("No cards returned. Please retry.")
+                    out["cards"] = {"list": cards, "i": 0, "back": False}
+            except Exception as e:
+                st.error(f"Flashcards failed: {e}")
+        if "cards" in out:
+            deck = out["cards"]
+
+            def move(step):
+                deck["i"] = (deck["i"] + step) % len(deck["list"])
+                deck["back"] = False
+
+            side = "back" if deck["back"] else "front"
+            st.button(deck["list"][deck["i"]][deck["back"]], key=f"card_{side}",
+                      on_click=lambda: deck.update(back=not deck["back"]))
+            st.caption(f"Card {deck['i'] + 1} of {len(deck['list'])}. Tap to flip.")
+            prev, nxt = st.columns(2)
+            prev.button("⬅️ Previous", on_click=move, args=(-1,))
+            nxt.button("Next ➡️", on_click=move, args=(1,))
+
+    with t_map:
+        if st.button("Draw mind map") and ready():
+            try:
+                with st.spinner("Connecting ideas"):
+                    data = ask_json(
+                        'Make a mind map. JSON: {"center":"","branches":[{"name":"",'
+                        '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
+                        f"\n<source>\n{condense(material)}\n</source>")
+                    dot = ['digraph { rankdir=LR; bgcolor="transparent";',
+                           'node [shape=box, style="rounded,filled", color="#8e6fd1"];']
+                    q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#ffc8dd"];')
+                    outline = [f"### {data['center']}"]
+                    for i, br in enumerate(data["branches"]):
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#cdb4ff"]; c -> b{i};')
+                        outline.append(f"- **{br['name']}**")
+                        for j, point in enumerate(br["points"]):
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#bde0fe"]; b{i} -> p{i}_{j};')
+                            outline.append(f"    - {point}")
+                    out["map"] = ("\n".join(dot + ["}"]), "\n".join(outline))
+            except Exception as e:
+                st.error(f"Mind map failed: {e}")
+        if "map" in out:
+            st.graphviz_chart(out["map"][0])
+            with st.expander("Outline view (easier on phones)"):
+                st.markdown(out["map"][1])
+
+    with t_plan:
+        today = date.today()
+        exam = st.date_input("Exam date", today + timedelta(days=14), min_value=today)
+        hours = st.slider("Hours per day", 0.5, 10.0, 2.0, 0.5)
+        rest = st.multiselect("Rest days", ["Monday", "Tuesday", "Wednesday", "Thursday",
+                                            "Friday", "Saturday", "Sunday"], ["Sunday"])
+        topics = st.text_area("Topics and weak areas (optional if you selected sources)")
+        if st.button("Create my plan"):
+            days = [today + timedelta(days=i) for i in range((exam - today).days)]
+            days = [d.strftime("%a %d %b") for d in days if d.strftime("%A") not in rest]
+            if not (topics.strip() or material):
+                st.warning("Type your topics or select a source.")
+            elif not days:
+                st.warning("No study days available. Change the date or rest days.")
+            elif len(days) > 90:
+                st.warning("Please choose an exam date with at most 90 study days.")
+            else:
+                try:
+                    with st.spinner("Planning"):
+                        out["plan"] = ask(
+                            "Create a revision plan as a Markdown table (Date, Topic, "
+                            "Activity, Time). Use spaced repetition, give weak areas "
+                            f"extra time, {hours} hours per day, only these dates: "
+                            f"{', '.join(days)}.\nStudent notes: {topics}\n"
+                            f"<source>\n{condense(material)}\n</source>")
+                except Exception as e:
+                    st.error(f"Planner failed: {e}")
+        if "plan" in out:
+            st.markdown(out["plan"])
+            st.download_button("Download plan", out["plan"], "study_plan.md")
