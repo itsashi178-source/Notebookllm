@@ -1,9 +1,9 @@
 [theme]
 base = "dark"
-primaryColor = "#8b5cf6"
-backgroundColor = "#170f24"
-secondaryBackgroundColor = "#221633"
-textColor = "#eee8f7"
+primaryColor = "#C5A059"
+backgroundColor = "#0D0D0D"
+secondaryBackgroundColor = "#1C1C1E"
+textColor = "#E8DFD0"
 
 [server]
 maxUploadSize = 25
