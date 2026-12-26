@@ -28,40 +28,58 @@ MAX_CHARS = 480_000  # hard cap per request, to control cost
 
 st.set_page_config(page_title="Marginalia", page_icon="📒", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap');
-.stApp {background: linear-gradient(135deg,#ffe6f1,#ece7ff 50%,#def6ff);}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap');
+.stApp {background: radial-gradient(circle at 85% 8%,#dfe8d5 0,transparent 38%),
+  linear-gradient(140deg,#f1eafb,#faf8f4 48%,#e9efe2);}
 [data-testid="stHeader"] {background: transparent;}
-[data-testid="stSidebar"] {background: linear-gradient(180deg,#f3e8ff,#ffe4ee,#fff1dc);}
-p, label, input, textarea, li, td, th {font-family: Nunito, sans-serif !important;}
-h1, h2, h3 {font-family: Fredoka, sans-serif !important; color: #5b3f8c;}
+[data-testid="stSidebar"] {background: linear-gradient(175deg,#dccff2,#e9e3f4 45%,#cbd9bf);
+  border-right: 1px solid #c9bbe3; box-shadow: 6px 0 24px #6d548f18;}
+p, label, input, textarea, li, td, th {font-family: 'Nunito Sans', sans-serif !important;}
+h1, h2, h3 {font-family: 'Playfair Display', Georgia, serif !important; color: #46365f;}
 .block-container {max-width: 1300px; padding-top: 3.5rem;}
-.st-key-sources_card, .st-key-studio_card {background: rgba(255,255,255,.75);
-  border-radius: 26px; box-shadow: 0 10px 30px rgba(126,87,194,.13);}
-[data-testid="stForm"] {background: #fff; border: 1px solid #eadcff; border-radius: 20px;}
-.stButton button, .stDownloadButton button, .stFormSubmitButton button {
-  border-radius: 999px; border: 0; color: #3d2a63;
-  background: linear-gradient(90deg,#ffc8dd,#cdb4ff,#bde0fe);}
-.stButton button:hover, .stFormSubmitButton button:hover {filter: brightness(1.05); color: #3d2a63;}
-.stTabs [data-baseweb="tab-list"] {gap: .4rem; flex-wrap: wrap;}
-.stTabs [data-baseweb="tab"] {background: #f4edff; border-radius: 999px; padding: 0 .9rem;}
-.stTabs [aria-selected="true"] {background: #dcc9ff;}
+.st-key-sources_card, .st-key-studio_card {background: rgba(255,255,255,.78);
+  border: 1px solid #d9cdee; border-top: 4px solid #9b83c6; border-radius: 24px;
+  box-shadow: 0 18px 44px #5d477f1c, 0 3px 10px #66753d12;}
+[data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stFileUploaderDropzone"] {
+  background: linear-gradient(160deg,#ffffff,#f7f5ef); border: 1px solid #d8ddca; border-radius: 18px;}
+.stButton button, .stDownloadButton button, .stFormSubmitButton button,
+[data-testid="stFileUploaderDropzone"] button {
+  border-radius: 999px; border: 0; color: #fff; font-weight: 700;
+  background: linear-gradient(110deg,#71579b,#5f6d38); box-shadow: 0 5px 14px #55427433;
+  transition: transform .15s, box-shadow .15s;}
+.stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {
+  color: #fff; transform: translateY(-1px); box-shadow: 0 9px 20px #55427444;}
+.stTabs [data-baseweb="tab-list"] {gap: .45rem; flex-wrap: wrap;}
+.stTabs [data-baseweb="tab"] {background: #eef1e7; border: 1px solid #d3dbc4;
+  border-radius: 999px; padding: 0 .95rem; color: #46365f;}
+.stTabs [aria-selected="true"] {background: linear-gradient(110deg,#ded0f5,#d3dfc4);
+  border-color: #8d75b8; box-shadow: 0 4px 12px #6d548f26;}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
-[class*="st-key-card_"] button {width: 100%; min-height: 230px; border-radius: 28px;
-  font-size: 1.2rem; animation: flip .4s ease; box-shadow: 0 10px 24px #cdb4ff66;}
-[class*="st-key-card_back"] button {background: linear-gradient(135deg,#d8f3dc,#bde0fe);}
+[class*="st-key-card_"] button {width: 100%; min-height: 230px; border-radius: 26px;
+  font-size: 1.2rem; color: #35284b; animation: flip .4s ease; border: 2px solid #c6b3e6;
+  background: linear-gradient(145deg,#ffffff,#e6dcf7);}
+[class*="st-key-card_"] button:hover {color: #35284b;}
+[class*="st-key-card_back"] button {background: linear-gradient(145deg,#fdfcf7,#d7e2c8);
+  border-color: #9caf88;}
 @keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
-@media (max-width: 640px) {.block-container {padding-left: .7rem; padding-right: .7rem;}}
+@media (max-width: 640px) {
+  .block-container {padding-left: .7rem; padding-right: .7rem;}
+  .st-key-sources_card, .st-key-studio_card {border-radius: 18px;}
+  .stTabs [data-baseweb="tab"] {padding: 0 .65rem; font-size: .85rem;}
+  .stButton button, .stFormSubmitButton button {width: 100%;}}
 </style>""", unsafe_allow_html=True)
 
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96">
-<rect x="18" y="8" width="64" height="80" rx="14" fill="#b79cff"/>
-<rect x="28" y="8" width="54" height="80" rx="12" fill="#ffb3d1"/>
-<rect x="40" y="22" width="30" height="20" rx="7" fill="#fff"/>
-<path d="M58 8h12v22l-6-5-6 5z" fill="#ffd166"/>
-<g stroke="#7b5cc4" stroke-width="5" stroke-linecap="round">
-<path d="M12 24h14M12 40h14M12 56h14M12 72h14"/></g>
-<circle cx="47" cy="62" r="3" fill="#4a3470"/><circle cx="64" cy="62" r="3" fill="#4a3470"/>
-<path d="M50 69q5.500 6 11 0" fill="none" stroke="#4a3470" stroke-width="3" stroke-linecap="round"/>
+<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#b9a0e3"/><stop offset="1" stop-color="#5e4685"/></linearGradient></defs>
+<rect x="22" y="12" width="62" height="78" rx="12" fill="#66753d"/>
+<rect x="18" y="7" width="62" height="78" rx="12" fill="url(#c)"/>
+<rect x="24" y="13" width="50" height="66" rx="8" fill="none" stroke="#e8cf8a" stroke-width="1.500"/>
+<path d="M56 7h12v27l-6-6-6 6z" fill="#e8cf8a"/>
+<path d="M32 62C32 42 47 36 66 40C65 57 52 66 32 62Z" fill="#b7c9a0"/>
+<path d="M32 62Q46 52 59 44" fill="none" stroke="#55642f" stroke-width="2.500" stroke-linecap="round"/>
+<g stroke="#f7e7b4" stroke-width="4" stroke-linecap="round">
+<path d="M13 22h11M13 37h11M13 52h11M13 67h11"/></g>
 </svg>"""
 
 
@@ -576,15 +594,15 @@ with right, st.container(border=True, key="studio_card"):
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#8e6fd1"];']
+                           'node [shape=box, style="rounded,filled", color="#6f7f45"];']
                     q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
-                    dot.append(f'c [label={q(data["center"])}, fillcolor="#ffc8dd"];')
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#d9c9f2"];')
                     outline = [f"### {data['center']}"]
                     for i, br in enumerate(data["branches"]):
-                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#cdb4ff"]; c -> b{i};')
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#cfdcbc"]; c -> b{i};')
                         outline.append(f"- **{br['name']}**")
                         for j, point in enumerate(br["points"]):
-                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#bde0fe"]; b{i} -> p{i}_{j};')
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#f1ecdd"]; b{i} -> p{i}_{j};')
                             outline.append(f"    - {point}")
                     ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
                     for link in data.get("links", []):
