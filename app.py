@@ -14,6 +14,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 import requests
+import effects
 import streamlit as st
 from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
@@ -120,6 +121,9 @@ LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="72"
 <path d="M60 7h9v28l-4.500-4-4.500 4z" fill="#6B0F2B"/>
 <path d="M42 62h25M47 70h15" stroke="#fffafd" stroke-width="2.500" stroke-linecap="round"/>
 </svg>"""
+
+
+st.html(effects.STYLE)
 
 
 def secret(name, default=""):
@@ -236,6 +240,7 @@ def add_uploads(nb, key):
         try:
             add_source(nb, f.name, pdf_text(f))
             list(nb["sources"].values())[-1]["digest"] = digest
+            effects.trigger("celebrate")
         except Exception as e:
             nb["errors"].append(f"{f.name}: {e}")
 
@@ -619,10 +624,16 @@ with right, st.container(border=True, key="studio_card"):
             def move(step):
                 deck["i"] = (deck["i"] + step) % len(deck["list"])
                 deck["back"] = False
+                deck["anim"], deck["n"] = "next" if step > 0 else "prev", deck.get("n", 0) + 1
+
+            def flip():
+                deck["back"] = not deck["back"]
+                deck["anim"], deck["n"] = "flip", deck.get("n", 0) + 1
 
             side = "back" if deck["back"] else "front"
-            st.button(deck["list"][deck["i"]][deck["back"]], key=f"card_{side}",
-                      on_click=lambda: deck.update(back=not deck["back"]))
+            st.button(deck["list"][deck["i"]][deck["back"]],
+                      key=f"card_{side}_{deck.get('anim', 'new')}_{deck.get('n', 0)}",
+                      on_click=flip)
             st.caption(f"Card {deck['i'] + 1} of {len(deck['list'])}. Tap to flip.")
             prev, nxt = st.columns(2)
             prev.button("Previous", on_click=move, args=(-1,))
@@ -639,29 +650,21 @@ with right, st.container(border=True, key="studio_card"):
                         '"center":"","branches":[{"name":"",'
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
-                    dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#6B0F2B", fontcolor="#2c1b35"]; edge [color="#087CC1", fontcolor="#2c1b35"];']
-                    q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
-                    dot.append(f'c [label={q(data["center"])}, fillcolor="#f4daf1"];')
+                    if not data["branches"]:
+                        raise RuntimeError("No topics returned. Please retry.")
                     outline = [f"### {data['center']}"]
-                    for i, br in enumerate(data["branches"]):
-                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#fde0e5"]; c -> b{i};')
+                    for br in data["branches"]:
                         outline.append(f"- **{br['name']}**")
-                        for j, point in enumerate(br["points"]):
-                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#d5f0e8"]; b{i} -> p{i}_{j};')
-                            outline.append(f"    - {point}")
-                    ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
-                    for link in data.get("links", []):
-                        x, y = ids.get(link.get("from")), ids.get(link.get("to"))
-                        if x and y:
-                            dot.append(f'{x} -> {y} [label={q(link.get("label", ""))}, '
-                                       'style=dashed, constraint=false];')
-                            outline.append(f"- {link['from']} → {link['to']}: {link.get('label', '')}")
-                    out["map"] = ("\n".join(dot + ["}"]), "\n".join(outline))
+                        outline += [f"    - {point}" for point in br.get("points", [])]
+                    outline += [f"- {x.get('from')} → {x.get('to')}: {x.get('label', '')}"
+                                for x in data.get("links", [])]
+                    out["map"] = (data, "\n".join(outline))
+                    out["map_new"] = True
+                    effects.trigger("petals")
             except Exception as e:
                 st.error(f"Mind map failed: {e}")
         if "map" in out:
-            st.graphviz_chart(out["map"][0])
+            effects.mind_map(out["map"][0], out.pop("map_new", False))
             with st.expander("Outline view (easier on phones)"):
                 st.markdown(out["map"][1])
 
@@ -695,3 +698,5 @@ with right, st.container(border=True, key="studio_card"):
         if "plan" in out:
             st.markdown(out["plan"])
             st.download_button("Download plan", out["plan"], "study_plan.md")
+
+effects.play()
