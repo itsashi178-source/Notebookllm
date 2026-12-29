@@ -28,86 +28,77 @@ MAX_CHARS = 480_000  # hard cap per request, to control cost
 
 st.set_page_config(page_title="Marginalia", page_icon="📒", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap');
-:root {color-scheme: dark;}
-.stApp {color: #E8DFD0; background: linear-gradient(145deg,#0D0D0D 55%,#12332D);}
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+:root {color-scheme: light;}
+.stApp {color: #2a1a3d; background: linear-gradient(135deg,#8fe0da,#F9D976 50%,#FFB6C1);}
 [data-testid="stHeader"] {background: transparent;}
-[data-testid="stSidebar"] {background: linear-gradient(175deg,#1C1C1E,#1C1C1E 50%,#1C1C1E);
-  border-right: 1px solid #C5A05988; box-shadow: 8px 0 30px #00000055;}
-p, label, input, textarea, li, td, th {font-family: 'Nunito Sans', sans-serif !important;}
-p, label, li, td, th {color: #E8DFD0;}
-h1, h2, h3 {font-family: 'Playfair Display', Georgia, serif !important; color: #E8DFD0;}
-[data-testid="stCaptionContainer"] p {color: #b9b0a2;}
-.brand {font: 700 2.3rem 'Playfair Display', Georgia, serif; line-height: 1.3;
-  background: linear-gradient(90deg,#8d6b2f,#f3dfa8,#C5A059);
-  -webkit-background-clip: text; background-clip: text; color: transparent;}
+p, label, input, textarea, li, td, th {font-family: Nunito, sans-serif !important;}
+p, label, li, td, th {color: #2a1a3d;}
+h1, h2, h3 {font-family: Fredoka, sans-serif !important; color: #5B2182;}
 .block-container {max-width: 1300px; padding-top: 3.5rem;}
-.st-key-sources_card, .st-key-studio_card {background: linear-gradient(160deg,#1C1C1E,#1C1C1E);
-  border: 1px solid #C5A05988; border-radius: 24px;
-  box-shadow: 0 0 26px #C5A05918, 0 0 50px #12332D55, 0 16px 40px #0007;}
+[data-testid="stSidebar"] {background: linear-gradient(170deg,#0077B6,#5B2182 55%,#8A2446);}
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] label {color: #fdf6ff;}
+[data-testid="stSidebar"] [data-testid="stForm"] {background: #ffffff1f; border-color: #FFD447;}
+.brand {font: 700 2.4rem Fredoka, sans-serif; line-height: 1.3; -webkit-background-clip: text;
+  background-clip: text; color: transparent;
+  background-image: linear-gradient(90deg,#FFD447,#FFB6C1,#5ee6e0);}
+.st-key-sources_card, .st-key-studio_card {border-radius: 26px; box-shadow: 0 14px 34px #5B218233;}
+.st-key-sources_card {background: linear-gradient(165deg,#a5e8e3,#9fe0bd); border: 3px solid #00A86B;}
+.st-key-studio_card {background: linear-gradient(150deg,#F9D976,#F7A6B8); border: 3px solid #D81B90;}
 [data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stChatMessage"] {
-  background: #1C1C1E; border: 1px solid #C5A05966; border-radius: 18px;}
+  background: #E6E3E5; border: 2px solid #0077B6; border-radius: 20px;}
 [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"],
-[data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"],
-[data-testid="stChatInput"] > div, [data-testid="stCode"] pre, [data-testid="stText"] {
-  background-color: #0D0D0D !important; color: #E8DFD0 !important;
-  border-color: #C5A05988 !important; border-radius: 14px;}
-input, textarea {color: #E8DFD0 !important; background: transparent !important;}
-input::placeholder, textarea::placeholder {color: #9d9588 !important;}
-[data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within {box-shadow: 0 0 12px #C5A05955;}
+[data-baseweb="select"] > div, [data-testid="stChatInput"] > div, [data-testid="stText"] {
+  background-color: #ffe6a3 !important; border-color: #5B2182 !important; border-radius: 14px;}
+input, textarea {color: #2a1a3d !important; background: transparent !important;}
+input::placeholder, textarea::placeholder {color: #5a4a6b !important;}
+[data-testid="stFileUploaderDropzone"] {background: linear-gradient(120deg,#F7A6B8,#FFD447) !important;
+  border: 2px dashed #5B2182; border-radius: 18px;}
 [data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="calendar"] {
-  background: #1C1C1E !important; color: #E8DFD0;}
-[data-baseweb="popover"] li:hover {background: #12332D !important;}
-[data-baseweb="tag"] {background: #4B101F !important;}
+  background: #F9D976 !important; color: #2a1a3d;}
 .stButton button, .stDownloadButton button, .stFormSubmitButton button,
-[data-testid="stFileUploaderDropzone"] button {
-  border-radius: 999px; border: 1px solid #C5A059; color: #E8DFD0; font-weight: 700;
-  background: linear-gradient(110deg,#4B101F,#1C1C1E 50%,#12332D); box-shadow: 0 0 14px #C5A05922;}
+[data-testid="stFileUploaderDropzone"] button {border: 0; border-radius: 999px; font-weight: 800;
+  color: #fff; background: linear-gradient(100deg,#D81B90,#5B2182); box-shadow: 0 5px 14px #5B218244;}
 .stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {
-  color: #fff; border-color: #C5A059; box-shadow: 0 0 20px #C5A05966;}
+  color: #fff; filter: brightness(1.12); transform: translateY(-1px);}
 .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {color: inherit;}
-.stTabs [data-baseweb="tab-list"] {gap: .45rem; flex-wrap: wrap;}
-.stTabs [data-baseweb="tab"] {background: #1C1C1E; border: 1px solid #C5A05966;
-  border-radius: 999px; padding: 0 .95rem;}
-.stTabs [aria-selected="true"] {background: linear-gradient(110deg,#4B101F,#12332D);
-  border-color: #C5A059; box-shadow: 0 0 14px #C5A05944;}
+.stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {gap: .45rem; flex-wrap: wrap;}
+.stTabs [role="tab"] {border-radius: 999px; padding: 0 .95rem; background: #0077B6;}
+.stTabs [role="tab"]:nth-of-type(2) {background: #D81B90;}
+.stTabs [role="tab"]:nth-of-type(3) {background: #8A2446;}
+.stTabs [role="tab"]:nth-of-type(4) {background: #5B2182;}
+.stTabs [role="tab"]:nth-of-type(5) {background: #70452F;}
+.stTabs [role="tab"]:nth-of-type(6) {background: #007a4d;}
+.stTabs [role="tab"]:nth-of-type(7) {background: #087f7b;}
+.stTabs [role="tab"]:nth-of-type(8) {background: #334455;}
+.stTabs [role="tab"] p {color: #fff; font-weight: 700;}
+.stTabs [role="tab"][aria-selected="true"] {box-shadow: 0 0 0 3px #FFBF00;}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
-[class*="st-key-card_"] button {width: 100%; min-height: 230px; border-radius: 26px;
-  font-size: 1.2rem; animation: flip .4s ease; border: 1px solid #C5A059;
-  background: linear-gradient(145deg,#4B101F,#1C1C1E);}
-[class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#12332D,#0D0D0D);
-  border-color: #C5A059;}
-[data-testid="stGraphVizChart"] {background: #0D0D0D !important; border: 1px solid #C5A05966;
-  border-radius: 18px; padding: .5rem;}
-table th {background: #4B101F;}
-table td, table th {border-color: #C5A05966 !important;}
+.banner {padding: 1rem 1.2rem; border-radius: 20px; font: 600 1.15rem Fredoka, sans-serif;
+  color: #fff; margin-bottom: .5rem; box-shadow: 0 8px 18px #33445533;}
+[class*="st-key-card_"] button[kind] {width: 100%; min-height: 230px; border-radius: 28px;
+  font-size: 1.25rem; animation: flip .4s ease; border: 4px solid #FFD447;}
+[class*="st-key-card_back"] button[kind] {background: linear-gradient(135deg,#007a4d,#0077B6);}
+[data-testid="stGraphVizChart"] {background: #E6E3E5 !important; border: 3px solid #0ABAB5;
+  border-radius: 20px; padding: .5rem;}
+table {background: #E6E3E5;} table th {background: #0ABAB5;}
+[data-testid="stAlert"] > div {background: #E6E3E5 !important; border: 2px solid #FFBF00;}
 @keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
 @media (max-width: 640px) {
   .block-container {padding-left: .7rem; padding-right: .7rem;}
-  .st-key-sources_card, .st-key-studio_card {border-radius: 18px;}
-  .stTabs [data-baseweb="tab"] {padding: 0 .65rem;}
+  .stTabs [role="tab"] {padding: 0 .65rem;}
   .stButton button, .stFormSubmitButton button {width: 100%;}}
-[data-testid="stMain"] h1, [data-testid="stMain"] h2 {border-bottom: 1px solid #C5A05944;}
-[data-testid="stAlert"] > div {background: #12332D !important; color: #E8DFD0; border: 1px solid #C5A05966;}
-[data-testid="stIconMaterial"], svg[data-baseweb="icon"] {color: #C5A059;}
-[data-testid="stFileUploaderFile"], [data-testid="stFileChip"] {background: #1C1C1E !important; color: #E8DFD0;}
-.stApp code {background: #12332D; color: #E8DFD0;}
-.stButton button[kind^="secondary"], .stDownloadButton button, .stFormSubmitButton button {
-  background: linear-gradient(110deg,#a98443,#d8bc7d,#C5A059); color: #0D0D0D; border: 1px solid #C5A059;}
-.stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {color: inherit !important;}
-.stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {color: #0D0D0D;}
-[class*="st-key-card_front"] button[kind] {background: linear-gradient(145deg,#4B101F,#1C1C1E); color: #E8DFD0;}
-[class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#12332D,#0D0D0D); color: #E8DFD0;}
-[class*="st-key-card_"] button[kind]:hover {color: #E8DFD0;}
 </style>""", unsafe_allow_html=True)
 
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96">
-<rect x="22" y="12" width="62" height="78" rx="11" fill="#8d6b2f"/>
-<rect x="18" y="7" width="62" height="78" rx="11" fill="#0D0D0D" stroke="#C5A059" stroke-width="3"/>
-<rect x="26" y="15" width="46" height="62" rx="6" fill="none" stroke="#C5A059"/>
-<path d="M58 8h10v27l-5-5-5 5z" fill="#C5A059"/>
-<path d="M36 62V40l13 14 13-14v22" fill="none" stroke="#f3dfa8" stroke-width="4" stroke-linejoin="round"/>
-<g stroke="#C5A059" stroke-width="4" stroke-linecap="round">
+<rect x="22" y="12" width="62" height="78" rx="14" fill="#00A86B"/>
+<rect x="18" y="7" width="62" height="78" rx="14" fill="#D81B90"/>
+<rect x="28" y="18" width="42" height="24" rx="10" fill="#FFD447"/>
+<path d="M56 7h12v12H56z" fill="#0ABAB5"/>
+<circle cx="39" cy="59" r="4" fill="#fff"/><circle cx="60" cy="59" r="4" fill="#fff"/>
+<path d="M42 69q7.500 8 15 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="31" cy="68" r="4" fill="#FFB6C1"/><circle cx="69" cy="68" r="4" fill="#FFB6C1"/>
+<g stroke="#FFBF00" stroke-width="5" stroke-linecap="round">
 <path d="M13 22h11M13 37h11M13 52h11M13 67h11"/></g>
 </svg>"""
 
@@ -424,6 +415,18 @@ with right, st.container(border=True, key="studio_card"):
         ["💬 AI Chat", "🎬 Video Overview", "▶️ YouTube Summarizer", "❓ Quiz Generator",
          "📄 PDF Short Notes", "🃏 Flashcards", "🧠 Mind Map", "📅 Study Planner"])
 
+    for tab, label, colors in [
+            (t_chat, "💬 Chat with your sources", "#0077B6,#087f7b"),
+            (t_video, "🎬 Watch your notes come alive", "#D81B90,#5B2182"),
+            (t_yt, "▶️ Shrink long videos", "#8A2446,#D81B90"),
+            (t_quiz, "❓ Test yourself", "#5B2182,#0077B6"),
+            (t_notes, "📄 Notes in a snap", "#70452F,#8A2446"),
+            (t_cards, "🃏 Flip and remember", "#007a4d,#087f7b"),
+            (t_map, "🧠 Connect the ideas", "#087f7b,#0077B6"),
+            (t_plan, "📅 Plan your revision", "#334455,#5B2182")]:
+        tab.markdown(f'<div class="banner" style="background:linear-gradient(100deg,{colors})">'
+                     f'{label}</div>', unsafe_allow_html=True)
+
     with t_video:
         count = st.slider("Slides", 3, 8, 5)
         if st.button("Generate video") and ready():
@@ -623,15 +626,15 @@ with right, st.container(border=True, key="studio_card"):
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#C5A059", fontcolor="#E8DFD0"]; edge [color="#C5A059", fontcolor="#E8DFD0"];']
+                           'node [shape=box, style="rounded,filled", color="#5B2182", fontcolor="#ffffff"]; edge [color="#5B2182", fontcolor="#2a1a3d"];']
                     q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
-                    dot.append(f'c [label={q(data["center"])}, fillcolor="#4B101F"];')
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#D81B90"];')
                     outline = [f"### {data['center']}"]
                     for i, br in enumerate(data["branches"]):
-                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#12332D"]; c -> b{i};')
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#0077B6"]; c -> b{i};')
                         outline.append(f"- **{br['name']}**")
                         for j, point in enumerate(br["points"]):
-                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#1C1C1E"]; b{i} -> p{i}_{j};')
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#007a4d"]; b{i} -> p{i}_{j};')
                             outline.append(f"    - {point}")
                     ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
                     for link in data.get("links", []):
