@@ -26,80 +26,68 @@ from youtube_transcript_api.proxies import GenericProxyConfig, WebshareProxyConf
 CHUNK = 60_000       # characters sent per long-text pass
 MAX_CHARS = 480_000  # hard cap per request, to control cost
 
-st.set_page_config(page_title="Marginalia", page_icon="📒", layout="wide")
+st.set_page_config(page_title="Marginalia", page_icon=":material/menu_book:", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
-:root {color-scheme: light;}
-.stApp {color: #2a1a3d; background: linear-gradient(135deg,#8fe0da,#F9D976 50%,#FFB6C1);}
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap');
+:root {color-scheme: dark;}
+.stApp {background: #16324F; color: #C5C7CC;}
 [data-testid="stHeader"] {background: transparent;}
-p, label, input, textarea, li, td, th {font-family: Nunito, sans-serif !important;}
-p, label, li, td, th {color: #2a1a3d;}
-h1, h2, h3 {font-family: Fredoka, sans-serif !important; color: #5B2182;}
+p, label, input, textarea, li, td, th {font-family: Inter, sans-serif !important;}
+p, label, li, td, th {color: #C5C7CC;}
+h1, h2, h3, .brand {font-family: 'Source Serif 4', Georgia, serif !important; color: #e2e3e6; letter-spacing: -.01em;}
+.brand {font-size: 2rem; border-bottom: 2px solid #C4A35A; padding-bottom: .35rem;}
 .block-container {max-width: 1300px; padding-top: 3.5rem;}
-[data-testid="stSidebar"] {background: linear-gradient(170deg,#0077B6,#5B2182 55%,#8A2446);}
-[data-testid="stSidebar"] p, [data-testid="stSidebar"] label {color: #fdf6ff;}
-[data-testid="stSidebar"] [data-testid="stForm"] {background: #ffffff1f; border-color: #FFD447;}
-.brand {font: 700 2.4rem Fredoka, sans-serif; line-height: 1.3; -webkit-background-clip: text;
-  background-clip: text; color: transparent;
-  background-image: linear-gradient(90deg,#FFD447,#FFB6C1,#5ee6e0);}
-.st-key-sources_card, .st-key-studio_card {border-radius: 26px; box-shadow: 0 14px 34px #5B218233;}
-.st-key-sources_card {background: linear-gradient(165deg,#a5e8e3,#9fe0bd); border: 3px solid #00A86B;}
-.st-key-studio_card {background: linear-gradient(150deg,#F9D976,#F7A6B8); border: 3px solid #D81B90;}
+[data-testid="stSidebar"] {background: #112941; border-right: 1px solid #C5C7CC33;}
+.st-key-sources_card, .st-key-studio_card {background: #1b3a57; border: 1px solid #C5C7CC33;
+  border-radius: 14px; box-shadow: 0 8px 24px #0004;}
+.st-key-sources_card {border-top: 3px solid #39796B;}
+.st-key-studio_card {border-top: 3px solid #48345E;}
 [data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stChatMessage"] {
-  background: #E6E3E5; border: 2px solid #0077B6; border-radius: 20px;}
+  background: #173049; border: 1px solid #C5C7CC2e; border-radius: 10px;}
 [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"],
-[data-baseweb="select"] > div, [data-testid="stChatInput"] > div, [data-testid="stText"] {
-  background-color: #ffe6a3 !important; border-color: #5B2182 !important; border-radius: 14px;}
-input, textarea {color: #2a1a3d !important; background: transparent !important;}
-input::placeholder, textarea::placeholder {color: #5a4a6b !important;}
-[data-testid="stFileUploaderDropzone"] {background: linear-gradient(120deg,#F7A6B8,#FFD447) !important;
-  border: 2px dashed #5B2182; border-radius: 18px;}
+[data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"],
+[data-testid="stChatInput"] > div, [data-testid="stText"] {
+  background-color: #10263c !important; border-color: #369C9C66 !important; border-radius: 8px;}
+input, textarea {color: #e2e3e6 !important; background: transparent !important;}
+input::placeholder, textarea::placeholder {color: #9498a1 !important;}
 [data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="calendar"] {
-  background: #F9D976 !important; color: #2a1a3d;}
+  background: #173049 !important; color: #C5C7CC;}
 .stButton button, .stDownloadButton button, .stFormSubmitButton button,
-[data-testid="stFileUploaderDropzone"] button {border: 0; border-radius: 999px; font-weight: 800;
-  color: #fff; background: linear-gradient(100deg,#D81B90,#5B2182); box-shadow: 0 5px 14px #5B218244;}
+[data-testid="stFileUploaderDropzone"] button {border-radius: 8px; border: 1px solid #369C9C88;
+  background: #28584f; color: #eceef0; font-weight: 600;}
 .stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {
-  color: #fff; filter: brightness(1.12); transform: translateY(-1px);}
+  border-color: #369C9C; color: #fff; background: #39796B;}
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] {
+  background: #C4A35A; border-color: #C4A35A; color: #10263c;}
+.stButton button[kind="primary"]:hover, .stFormSubmitButton button[kind="primaryFormSubmit"]:hover {
+  background: #d0b36f; color: #10263c;}
 .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {color: inherit;}
-.stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {gap: .45rem; flex-wrap: wrap;}
-.stTabs [role="tab"] {border-radius: 999px; padding: 0 .95rem; background: #0077B6;}
-.stTabs [role="tab"]:nth-of-type(2) {background: #D81B90;}
-.stTabs [role="tab"]:nth-of-type(3) {background: #8A2446;}
-.stTabs [role="tab"]:nth-of-type(4) {background: #5B2182;}
-.stTabs [role="tab"]:nth-of-type(5) {background: #70452F;}
-.stTabs [role="tab"]:nth-of-type(6) {background: #007a4d;}
-.stTabs [role="tab"]:nth-of-type(7) {background: #087f7b;}
-.stTabs [role="tab"]:nth-of-type(8) {background: #334455;}
-.stTabs [role="tab"] p {color: #fff; font-weight: 700;}
-.stTabs [role="tab"][aria-selected="true"] {box-shadow: 0 0 0 3px #FFBF00;}
+.stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {gap: .35rem; flex-wrap: wrap;}
+.stTabs [role="tab"] {border-radius: 8px; padding: 0 .85rem; border: 1px solid #C5C7CC2e;}
+.stTabs [role="tab"][aria-selected="true"] {background: #48345E; border-color: #c99aa5;}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
-.banner {padding: 1rem 1.2rem; border-radius: 20px; font: 600 1.15rem Fredoka, sans-serif;
-  color: #fff; margin-bottom: .5rem; box-shadow: 0 8px 18px #33445533;}
-[class*="st-key-card_"] button[kind] {width: 100%; min-height: 230px; border-radius: 28px;
-  font-size: 1.25rem; animation: flip .4s ease; border: 4px solid #FFD447;}
-[class*="st-key-card_back"] button[kind] {background: linear-gradient(135deg,#007a4d,#0077B6);}
-[data-testid="stGraphVizChart"] {background: #E6E3E5 !important; border: 3px solid #0ABAB5;
-  border-radius: 20px; padding: .5rem;}
-table {background: #E6E3E5;} table th {background: #0ABAB5;}
-[data-testid="stAlert"] > div {background: #E6E3E5 !important; border: 2px solid #FFBF00;}
+.banner {padding: .7rem 1rem; border-radius: 8px; background: #48345E66; border-left: 3px solid #C4A35A;
+  font: 600 1.05rem 'Source Serif 4', Georgia, serif; color: #e2e3e6; margin-bottom: .5rem;}
+[class*="st-key-card_"] button[kind] {width: 100%; min-height: 220px; border-radius: 14px;
+  background: #48345E; border: 1px solid #c99aa5; font-size: 1.15rem; animation: flip .35s ease;}
+[class*="st-key-card_back"] button[kind] {background: #28584f; border-color: #369C9C;}
+[data-testid="stGraphVizChart"] {background: #10263c !important; border: 1px solid #C5C7CC2e;
+  border-radius: 10px; padding: .5rem;}
+table th {background: #48345E;}
+[data-testid="stAlert"] > div {background: #173049 !important; border-left: 3px solid #369C9C;}
 @keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
 @media (max-width: 640px) {
   .block-container {padding-left: .7rem; padding-right: .7rem;}
-  .stTabs [role="tab"] {padding: 0 .65rem;}
+  .stTabs [role="tab"] {padding: 0 .6rem;}
   .stButton button, .stFormSubmitButton button {width: 100%;}}
 </style>""", unsafe_allow_html=True)
 
-LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96">
-<rect x="22" y="12" width="62" height="78" rx="14" fill="#00A86B"/>
-<rect x="18" y="7" width="62" height="78" rx="14" fill="#D81B90"/>
-<rect x="28" y="18" width="42" height="24" rx="10" fill="#FFD447"/>
-<path d="M56 7h12v12H56z" fill="#0ABAB5"/>
-<circle cx="39" cy="59" r="4" fill="#fff"/><circle cx="60" cy="59" r="4" fill="#fff"/>
-<path d="M42 69q7.500 8 15 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<circle cx="31" cy="68" r="4" fill="#FFB6C1"/><circle cx="69" cy="68" r="4" fill="#FFB6C1"/>
-<g stroke="#FFBF00" stroke-width="5" stroke-linecap="round">
-<path d="M13 22h11M13 37h11M13 52h11M13 67h11"/></g>
+LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="72">
+<rect x="18" y="8" width="62" height="80" rx="8" fill="#39796B"/>
+<path d="M30 8v80" stroke="#16324F" stroke-width="3"/>
+<path d="M60 8h10v28l-5-4-5 4z" fill="#C4A35A"/>
+<path d="M41 62h28M41 72h20" stroke="#C5C7CC" stroke-width="3" stroke-linecap="round"/>
+<circle cx="24" cy="76" r="2.500" fill="#c99aa5"/>
 </svg>"""
 
 
@@ -343,7 +331,7 @@ if "books" not in st.session_state:
 with st.sidebar:
     st.image(LOGO, width=96)
     st.markdown('<div class="brand">Marginalia</div>', unsafe_allow_html=True)
-    st.caption("Your cosy study notebook ✨")
+    st.caption("Your cosy study notebook")
     books = st.session_state.books
     st.selectbox("Notebook", list(books), key="current",
                  format_func=lambda i: books[i]["name"])
@@ -412,24 +400,19 @@ with right, st.container(border=True, key="studio_card"):
              if st.session_state.get(f"use_{k}", True)]
     st.text("Using: " + (", ".join(names) or "no source selected"))
     t_chat, t_video, t_yt, t_quiz, t_notes, t_cards, t_map, t_plan = st.tabs(
-        ["💬 AI Chat", "🎬 Video Overview", "▶️ YouTube Summarizer", "❓ Quiz Generator",
-         "📄 PDF Short Notes", "🃏 Flashcards", "🧠 Mind Map", "📅 Study Planner"])
+        ["AI Chat", "Video Overview", "YouTube Summarizer", "Quiz Generator",
+         "PDF Short Notes", "Flashcards", "Mind Map", "Study Planner"])
 
-    for tab, label, colors in [
-            (t_chat, "💬 Chat with your sources", "#0077B6,#087f7b"),
-            (t_video, "🎬 Watch your notes come alive", "#D81B90,#5B2182"),
-            (t_yt, "▶️ Shrink long videos", "#8A2446,#D81B90"),
-            (t_quiz, "❓ Test yourself", "#5B2182,#0077B6"),
-            (t_notes, "📄 Notes in a snap", "#70452F,#8A2446"),
-            (t_cards, "🃏 Flip and remember", "#007a4d,#087f7b"),
-            (t_map, "🧠 Connect the ideas", "#087f7b,#0077B6"),
-            (t_plan, "📅 Plan your revision", "#334455,#5B2182")]:
-        tab.markdown(f'<div class="banner" style="background:linear-gradient(100deg,{colors})">'
-                     f'{label}</div>', unsafe_allow_html=True)
+    for tab, label in [
+            (t_chat, "Ask your sources"), (t_video, "Narrated video overview"),
+            (t_yt, "Video summaries"), (t_quiz, "Test your understanding"),
+            (t_notes, "Concise study notes"), (t_cards, "Active recall"),
+            (t_map, "Topics and connections"), (t_plan, "Revision schedule")]:
+        tab.markdown(f'<div class="banner">{label}</div>', unsafe_allow_html=True)
 
     with t_video:
         count = st.slider("Slides", 3, 8, 5)
-        if st.button("Generate video") and ready():
+        if st.button("Generate video", type="primary") and ready():
             try:
                 with st.spinner("Writing the script and narration"):
                     data = ask_json(
@@ -453,7 +436,7 @@ with right, st.container(border=True, key="studio_card"):
         st.caption("If fetching is blocked, upload or paste the transcript instead.")
         upload = st.file_uploader("Upload transcript", type=["txt", "srt"])
         manual = st.text_area("Or paste a transcript")
-        if st.button("Summarize video"):
+        if st.button("Summarize video", type="primary"):
             out.pop("yt", None)
             text = read_transcript_file(upload) if upload else manual.strip()
             vid = video_id(url)
@@ -506,7 +489,7 @@ with right, st.container(border=True, key="studio_card"):
     with t_quiz:
         n = st.slider("Questions", 3, 15, 5)
         level = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"], index=1)
-        if st.button("Generate quiz") and ready():
+        if st.button("Generate quiz", type="primary") and ready():
             try:
                 with st.spinner("Writing questions"):
                     data = ask_json(
@@ -529,7 +512,7 @@ with right, st.container(border=True, key="studio_card"):
                                   format_func=q["options"].__getitem__,
                                   key=f"{quiz['id']}_{i}")
                          for i, q in enumerate(quiz["q"], 1)]
-                if st.form_submit_button("Check answers"):
+                if st.form_submit_button("Check answers", type="primary"):
                     quiz["done"], quiz["picks"] = True, picks
             if quiz["done"]:
                 results = list(zip(quiz["q"], quiz["picks"]))
@@ -544,7 +527,7 @@ with right, st.container(border=True, key="studio_card"):
         st.file_uploader("Add a PDF (it is saved to Sources)", type="pdf",
                          key=f"notes_pdf_{nid}", on_change=add_uploads,
                          args=(nb, f"notes_pdf_{nid}"))
-        if st.button("Generate notes") and ready():
+        if st.button("Generate notes", type="primary") and ready():
             try:
                 if material:
                     with st.spinner("Writing notes"):
@@ -578,7 +561,7 @@ with right, st.container(border=True, key="studio_card"):
                 st.error(f"Chat failed: {e}")
         with box:
             if not history:
-                st.info("Ask me anything about your selected sources 🌸")
+                st.info("Ask me anything about your selected sources")
             for role, message in history:
                 st.chat_message(role).markdown(message)
         if history:
@@ -586,7 +569,7 @@ with right, st.container(border=True, key="studio_card"):
 
     with t_cards:
         how_many = st.slider("Cards", 4, 20, 8)
-        if st.button("Make flashcards") and ready():
+        if st.button("Make flashcards", type="primary") and ready():
             try:
                 with st.spinner("Making cards"):
                     data = ask_json(
@@ -611,11 +594,11 @@ with right, st.container(border=True, key="studio_card"):
                       on_click=lambda: deck.update(back=not deck["back"]))
             st.caption(f"Card {deck['i'] + 1} of {len(deck['list'])}. Tap to flip.")
             prev, nxt = st.columns(2)
-            prev.button("⬅️ Previous", on_click=move, args=(-1,))
-            nxt.button("Next ➡️", on_click=move, args=(1,))
+            prev.button("Previous", on_click=move, args=(-1,))
+            nxt.button("Next", on_click=move, args=(1,))
 
     with t_map:
-        if st.button("Draw mind map") and ready():
+        if st.button("Draw mind map", type="primary") and ready():
             try:
                 with st.spinner("Connecting ideas"):
                     data = ask_json(
@@ -626,15 +609,15 @@ with right, st.container(border=True, key="studio_card"):
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#5B2182", fontcolor="#ffffff"]; edge [color="#5B2182", fontcolor="#2a1a3d"];']
+                           'node [shape=box, style="rounded,filled", color="#C5C7CC", fontcolor="#e2e3e6"]; edge [color="#369C9C", fontcolor="#C5C7CC"];']
                     q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
-                    dot.append(f'c [label={q(data["center"])}, fillcolor="#D81B90"];')
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#48345E"];')
                     outline = [f"### {data['center']}"]
                     for i, br in enumerate(data["branches"]):
-                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#0077B6"]; c -> b{i};')
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#39796B"]; c -> b{i};')
                         outline.append(f"- **{br['name']}**")
                         for j, point in enumerate(br["points"]):
-                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#007a4d"]; b{i} -> p{i}_{j};')
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#1b3a57"]; b{i} -> p{i}_{j};')
                             outline.append(f"    - {point}")
                     ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
                     for link in data.get("links", []):
@@ -658,7 +641,7 @@ with right, st.container(border=True, key="studio_card"):
         rest = st.multiselect("Rest days", ["Monday", "Tuesday", "Wednesday", "Thursday",
                                             "Friday", "Saturday", "Sunday"], ["Sunday"])
         topics = st.text_area("Topics and weak areas (optional if you selected sources)")
-        if st.button("Create my plan"):
+        if st.button("Create my plan", type="primary"):
             days = [today + timedelta(days=i) for i in range((exam - today).days)]
             days = [d.strftime("%a %d %b") for d in days if d.strftime("%A") not in rest]
             if not (topics.strip() or material):
