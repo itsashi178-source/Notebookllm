@@ -67,15 +67,13 @@ input::placeholder, textarea::placeholder {color: #75627d !important;}
   font: 600 1.3rem 'Cormorant Garamond', Georgia, serif;
   background: linear-gradient(100deg,#dcefe9,#fde3e8);}
 [class*="st-key-card_"] button[kind] {width: 100%; min-height: 220px; border-radius: 22px;
-  background: linear-gradient(145deg,#f6eef8,#fde3e8); color: #2c1b35; font-size: 1.15rem;
-  animation: flip .35s ease;}
+  background: linear-gradient(145deg,#f6eef8,#fde3e8); color: #2c1b35; font-size: 1.15rem;}
 [class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#dcefe9,#fffafd);}
 [class*="st-key-card_"] button[kind]:hover {color: #2c1b35;}
 [data-testid="stGraphVizChart"] {background: #fffafd !important; border: 1px solid #087CC122;
   border-radius: 16px; padding: .5rem;}
 table th {background: #f6eef8;}
 [data-testid="stAlert"] > div {background: #f8f0fa !important; border-left: 3px solid #087CC1;}
-@keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
 @media (max-width: 640px) {
   .block-container {padding-left: .7rem; padding-right: .7rem;}
   .stTabs [role="tab"] {padding: 0 .6rem;}
@@ -240,7 +238,7 @@ def add_uploads(nb, key):
         try:
             add_source(nb, f.name, pdf_text(f))
             list(nb["sources"].values())[-1]["digest"] = digest
-            effects.trigger("celebrate")
+            effects.trigger()
         except Exception as e:
             nb["errors"].append(f"{f.name}: {e}")
 
@@ -624,7 +622,7 @@ with right, st.container(border=True, key="studio_card"):
             def move(step):
                 deck["i"] = (deck["i"] + step) % len(deck["list"])
                 deck["back"] = False
-                deck["anim"], deck["n"] = "next" if step > 0 else "prev", deck.get("n", 0) + 1
+                deck["anim"] = "new"
 
             def flip():
                 deck["back"] = not deck["back"]
@@ -650,21 +648,30 @@ with right, st.container(border=True, key="studio_card"):
                         '"center":"","branches":[{"name":"",'
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
-                    if not data["branches"]:
-                        raise RuntimeError("No topics returned. Please retry.")
+                    dot = ['digraph { rankdir=LR; bgcolor="transparent";',
+                           'node [shape=box, style="rounded,filled", color="#6B0F2B", fontcolor="#2c1b35"]; edge [color="#087CC1", fontcolor="#2c1b35"];']
+                    q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#f4daf1"];')
                     outline = [f"### {data['center']}"]
-                    for br in data["branches"]:
+                    for i, br in enumerate(data["branches"]):
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#fde0e5"]; c -> b{i};')
                         outline.append(f"- **{br['name']}**")
-                        outline += [f"    - {point}" for point in br.get("points", [])]
-                    outline += [f"- {x.get('from')} → {x.get('to')}: {x.get('label', '')}"
-                                for x in data.get("links", [])]
-                    out["map"] = (data, "\n".join(outline))
-                    out["map_new"] = True
-                    effects.trigger("petals")
+                        for j, point in enumerate(br["points"]):
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#d5f0e8"]; b{i} -> p{i}_{j};')
+                            outline.append(f"    - {point}")
+                    ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
+                    for link in data.get("links", []):
+                        x, y = ids.get(link.get("from")), ids.get(link.get("to"))
+                        if x and y:
+                            dot.append(f'{x} -> {y} [label={q(link.get("label", ""))}, '
+                                       'style=dashed, constraint=false];')
+                            outline.append(f"- {link['from']} → {link['to']}: {link.get('label', '')}")
+                    out["map"] = ("\n".join(dot + ["}"]), "\n".join(outline))
+                    effects.trigger()
             except Exception as e:
                 st.error(f"Mind map failed: {e}")
         if "map" in out:
-            effects.mind_map(out["map"][0], out.pop("map_new", False))
+            st.graphviz_chart(out["map"][0])
             with st.expander("Outline view (easier on phones)"):
                 st.markdown(out["map"][1])
 
