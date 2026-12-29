@@ -28,53 +28,52 @@ MAX_CHARS = 480_000  # hard cap per request, to control cost
 
 st.set_page_config(page_title="Marginalia", page_icon=":material/menu_book:", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap');
-:root {color-scheme: dark;}
-.stApp {background: #16324F; color: #C5C7CC;}
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+:root {color-scheme: light;}
+.stApp {color: #392744; background: linear-gradient(155deg,#E9DDF8 55%,#f3e2f0);}
 [data-testid="stHeader"] {background: transparent;}
+[data-testid="stSidebar"] {background: linear-gradient(180deg,#F8DCE8,#f3dfee); border-right: 1px solid #63457722;}
 p, label, input, textarea, li, td, th {font-family: Inter, sans-serif !important;}
-p, label, li, td, th {color: #C5C7CC;}
-h1, h2, h3, .brand {font-family: 'Source Serif 4', Georgia, serif !important; color: #e2e3e6; letter-spacing: -.01em;}
-.brand {font-size: 2rem; border-bottom: 2px solid #C4A35A; padding-bottom: .35rem;}
-.block-container {max-width: 1300px; padding-top: 3.5rem;}
-[data-testid="stSidebar"] {background: #112941; border-right: 1px solid #C5C7CC33;}
-.st-key-sources_card, .st-key-studio_card {background: #1b3a57; border: 1px solid #C5C7CC33;
-  border-radius: 14px; box-shadow: 0 8px 24px #0004;}
-.st-key-sources_card {border-top: 3px solid #39796B;}
-.st-key-studio_card {border-top: 3px solid #48345E;}
+p, label, li, td, th {color: #392744;}
+h1, h2, h3, .brand {font-family: 'Cormorant Garamond', Georgia, serif !important; color: #392744;}
+.brand {font-size: 2.4rem; font-weight: 700; border-bottom: 2px solid #FFF1C4; padding-bottom: .3rem;}
+.block-container {max-width: 1300px; padding-top: 3.5rem; padding-bottom: 4rem;}
+.st-key-sources_card, .st-key-studio_card {background: #FFF8ED; border: 1px solid #63457722;
+  border-radius: 24px; box-shadow: 0 14px 36px #6345771f;}
 [data-testid="stForm"], [data-testid="stExpander"] details, [data-testid="stChatMessage"] {
-  background: #173049; border: 1px solid #C5C7CC2e; border-radius: 10px;}
+  background: #FFF8ED; border: 1px solid #63457726; border-radius: 16px;}
 [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"],
 [data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"],
 [data-testid="stChatInput"] > div, [data-testid="stText"] {
-  background-color: #10263c !important; border-color: #369C9C66 !important; border-radius: 8px;}
-input, textarea {color: #e2e3e6 !important; background: transparent !important;}
-input::placeholder, textarea::placeholder {color: #9498a1 !important;}
+  background-color: #f7effa !important; border-color: #63457744 !important; border-radius: 12px;}
+input, textarea {color: #392744 !important; background: transparent !important;}
+input::placeholder, textarea::placeholder {color: #7d6a8a !important;}
 [data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="calendar"] {
-  background: #173049 !important; color: #C5C7CC;}
+  background: #FFF8ED !important; color: #392744;}
+[data-baseweb="popover"] li:hover {background: #F8DCE8 !important;}
 .stButton button, .stDownloadButton button, .stFormSubmitButton button,
-[data-testid="stFileUploaderDropzone"] button {border-radius: 8px; border: 1px solid #369C9C88;
-  background: #28584f; color: #eceef0; font-weight: 600;}
+[data-testid="stFileUploaderDropzone"] button {border: 0; border-radius: 999px; font-weight: 600;
+  background: #634577; color: #FFF8ED; box-shadow: 0 5px 14px #63457733;}
 .stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {
-  border-color: #369C9C; color: #fff; background: #39796B;}
-.stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] {
-  background: #C4A35A; border-color: #C4A35A; color: #10263c;}
-.stButton button[kind="primary"]:hover, .stFormSubmitButton button[kind="primaryFormSubmit"]:hover {
-  background: #d0b36f; color: #10263c;}
+  background: #52376a; color: #FFF8ED; transform: translateY(-1px);}
 .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {color: inherit;}
 .stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {gap: .35rem; flex-wrap: wrap;}
-.stTabs [role="tab"] {border-radius: 8px; padding: 0 .85rem; border: 1px solid #C5C7CC2e;}
-.stTabs [role="tab"][aria-selected="true"] {background: #48345E; border-color: #c99aa5;}
+.stTabs [role="tab"] {border-radius: 999px; padding: 0 .9rem; background: #f4e9f8;}
+.stTabs [role="tab"][aria-selected="true"] {background: #634577;}
+.stTabs [role="tab"][aria-selected="true"] p {color: #FFF8ED;}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
-.banner {padding: .7rem 1rem; border-radius: 8px; background: #48345E66; border-left: 3px solid #C4A35A;
-  font: 600 1.05rem 'Source Serif 4', Georgia, serif; color: #e2e3e6; margin-bottom: .5rem;}
-[class*="st-key-card_"] button[kind] {width: 100%; min-height: 220px; border-radius: 14px;
-  background: #48345E; border: 1px solid #c99aa5; font-size: 1.15rem; animation: flip .35s ease;}
-[class*="st-key-card_back"] button[kind] {background: #28584f; border-color: #369C9C;}
-[data-testid="stGraphVizChart"] {background: #10263c !important; border: 1px solid #C5C7CC2e;
-  border-radius: 10px; padding: .5rem;}
-table th {background: #48345E;}
-[data-testid="stAlert"] > div {background: #173049 !important; border-left: 3px solid #369C9C;}
+.banner {padding: .7rem 1.1rem; border-radius: 14px; margin-bottom: .5rem; color: #392744;
+  font: 600 1.3rem 'Cormorant Garamond', Georgia, serif;
+  background: linear-gradient(100deg,#FFF1C4,#F8DCE8);}
+[class*="st-key-card_"] button[kind] {width: 100%; min-height: 220px; border-radius: 22px;
+  background: linear-gradient(145deg,#E9DDF8,#F8DCE8); color: #392744; font-size: 1.15rem;
+  animation: flip .35s ease;}
+[class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#FFF1C4,#FFF8ED);}
+[class*="st-key-card_"] button[kind]:hover {color: #392744;}
+[data-testid="stGraphVizChart"] {background: #FFF8ED !important; border: 1px solid #63457722;
+  border-radius: 16px; padding: .5rem;}
+table th {background: #E9DDF8;}
+[data-testid="stAlert"] > div {background: #f7effa !important; border-left: 3px solid #634577;}
 @keyframes flip {from {transform: rotateY(90deg);} to {transform: rotateY(0);}}
 @media (max-width: 640px) {
   .block-container {padding-left: .7rem; padding-right: .7rem;}
@@ -83,11 +82,12 @@ table th {background: #48345E;}
 </style>""", unsafe_allow_html=True)
 
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="72">
-<rect x="18" y="8" width="62" height="80" rx="8" fill="#39796B"/>
-<path d="M30 8v80" stroke="#16324F" stroke-width="3"/>
-<path d="M60 8h10v28l-5-4-5 4z" fill="#C4A35A"/>
-<path d="M41 62h28M41 72h20" stroke="#C5C7CC" stroke-width="3" stroke-linecap="round"/>
-<circle cx="24" cy="76" r="2.500" fill="#c99aa5"/>
+<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#cdb5ee"/><stop offset="1" stop-color="#8f6fb0"/></linearGradient></defs>
+<rect x="19" y="8" width="60" height="80" rx="11" fill="url(#c)"/>
+<path d="M31 8v80" stroke="#FFF8ED" stroke-width="2"/>
+<path d="M61 8h8v28l-4-4-4 4z" fill="#C9A24B"/>
+<path d="M43 63h24M48 71h14" stroke="#FFF8ED" stroke-width="2.500" stroke-linecap="round"/>
 </svg>"""
 
 
@@ -609,15 +609,15 @@ with right, st.container(border=True, key="studio_card"):
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#C5C7CC", fontcolor="#e2e3e6"]; edge [color="#369C9C", fontcolor="#C5C7CC"];']
+                           'node [shape=box, style="rounded,filled", color="#634577", fontcolor="#392744"]; edge [color="#634577", fontcolor="#392744"];']
                     q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
-                    dot.append(f'c [label={q(data["center"])}, fillcolor="#48345E"];')
+                    dot.append(f'c [label={q(data["center"])}, fillcolor="#E9DDF8"];')
                     outline = [f"### {data['center']}"]
                     for i, br in enumerate(data["branches"]):
-                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#39796B"]; c -> b{i};')
+                        dot.append(f'b{i} [label={q(br["name"])}, fillcolor="#F8DCE8"]; c -> b{i};')
                         outline.append(f"- **{br['name']}**")
                         for j, point in enumerate(br["points"]):
-                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#1b3a57"]; b{i} -> p{i}_{j};')
+                            dot.append(f'p{i}_{j} [label={q(point)}, fillcolor="#FFF1C4"]; b{i} -> p{i}_{j};')
                             outline.append(f"    - {point}")
                     ids = {br["name"]: f"b{i}" for i, br in enumerate(data["branches"])}
                     for link in data.get("links", []):
