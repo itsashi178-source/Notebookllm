@@ -96,15 +96,28 @@ h1, h2, h3, .brand {color: #6d0a66 !important;}
 [class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#e0f0fa,#dcf2eb); border: 1px solid #008F7266;}
 [data-testid="stRadio"] {background: #fffafd; border: 1px solid #B000A026; border-radius: 16px; padding: .8rem 1rem;}
 table th {background: #f4daf1;}
+h1, h2, h3, .brand {color: #5C0A22 !important;}
+.stButton button, .stDownloadButton button, .stFormSubmitButton button,
+[data-testid="stFileUploaderDropzone"] button {background: linear-gradient(110deg,#6B0F2B,#8a1650 55%,#B000A0);}
+.stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {
+  background: linear-gradient(110deg,#500a1f,#6B0F2B); box-shadow: 0 8px 20px #6B0F2B55;}
+.stTabs [role="tab"][aria-selected="true"] {background: linear-gradient(110deg,#6B0F2B,#087CC1);}
+.banner {border-left: 4px solid #6B0F2B;}
+.st-key-sources_card, .st-key-studio_card {border-bottom: 3px solid #6B0F2B;}
+[data-testid="stSidebar"] {border-right: 3px solid #6B0F2B;}
+[class*="st-key-card_"] button[kind], [class*="st-key-card_"] button[kind]:hover {
+  color: #2c1b35; border: 2px solid #6B0F2B88;}
+[class*="st-key-card_front"] button[kind] {background: linear-gradient(145deg,#fde3e8,#f4daf1);}
+[class*="st-key-card_back"] button[kind] {background: linear-gradient(145deg,#e0f0fa,#dcf2eb);}
 </style>""", unsafe_allow_html=True)
 
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="72">
 <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#F76D83"/><stop offset="1" stop-color="#B000A0"/></linearGradient></defs>
-<rect x="23" y="12" width="60" height="80" rx="11" fill="#008F72"/>
+<rect x="23" y="12" width="60" height="80" rx="11" fill="#6B0F2B"/>
 <rect x="19" y="7" width="60" height="80" rx="11" fill="url(#c)"/>
 <path d="M31 7v80" stroke="#fffafd" stroke-width="2"/>
-<path d="M60 7h9v28l-4.500-4-4.500 4z" fill="#008F72"/>
+<path d="M60 7h9v28l-4.500-4-4.500 4z" fill="#6B0F2B"/>
 <path d="M42 62h25M47 70h15" stroke="#fffafd" stroke-width="2.500" stroke-linecap="round"/>
 </svg>"""
 
@@ -627,7 +640,7 @@ with right, st.container(border=True, key="studio_card"):
                         '"points":[""]}]}. Up to 6 branches, 4 points each, short labels.'
                         f"\n<source>\n{condense(material)}\n</source>")
                     dot = ['digraph { rankdir=LR; bgcolor="transparent";',
-                           'node [shape=box, style="rounded,filled", color="#B000A0", fontcolor="#2c1b35"]; edge [color="#087CC1", fontcolor="#2c1b35"];']
+                           'node [shape=box, style="rounded,filled", color="#6B0F2B", fontcolor="#2c1b35"]; edge [color="#087CC1", fontcolor="#2c1b35"];']
                     q = lambda x: json.dumps(textwrap.fill(str(x), 24), ensure_ascii=False)
                     dot.append(f'c [label={q(data["center"])}, fillcolor="#f4daf1"];')
                     outline = [f"### {data['center']}"]
